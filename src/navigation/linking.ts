@@ -5,11 +5,29 @@ import type { RootStackParamList } from './types';
 const site = (SITE_URL || 'https://www.angelpage.shop').replace(/\/$/, '');
 
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['angelpage://', site, 'https://www.angelpage.shop', 'https://angelpage.shop'],
+  prefixes: [
+    'angelpage://',
+    site,
+    'https://www.angelpage.shop',
+    'https://angelpage.shop',
+  ],
   config: {
     screens: {
       Product: 'product/:slug',
-      Shop: 'shop/:category/:subcategory',
+      Shop: { path: 'shop/:category?/:subcategory?', alias: ['product'] },
+      CharityList: 'charity/find-a-charity',
+      CharityDetail: 'charity/find-a-charity/:charityId',
+      Events: 'events',
+      Blog: 'blog',
+      Favorites: 'favourite',
+      Messages: 'messaging/chat',
+      Login: 'auth/login',
+      Register: 'auth/register',
+      Checkout: 'checkout',
+      About: 'about',
+      Contact: 'contact',
+      Faq: 'faq',
+      HowItWorks: 'how-it-works',
       CharityStore: 'charity/store/:storefrontId',
       Donate: 'events/:slug/donate',
       EventDetail: 'events/:slug',

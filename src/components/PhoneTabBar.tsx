@@ -16,12 +16,17 @@ const HIDDEN = new Set([
   'Mfa',
   'Sell',
   'Checkout',
+  'Donate',
+  'Chat',
   'ReelComposer',
 ]);
 
 export function PhoneTabBar() {
-  const routeName = useNavigationState(state => state.routes[state.index]?.name ?? 'Home');
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const routeName = useNavigationState(
+    state => state.routes[state.index]?.name ?? 'Home',
+  );
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const signedIn = Boolean(useAppSelector(state => state.session.user));
   if (HIDDEN.has(routeName)) return null;
@@ -31,15 +36,28 @@ export function PhoneTabBar() {
   const tabs = [
     { name: 'Home' as const, label: 'Home', icon: 'home-variant-outline' },
     { name: 'Shop' as const, label: 'Shop', icon: 'view-grid-outline' },
-    { name: 'Sell' as const, label: '', icon: 'plus' },
-    { name: savedName, label: signedIn ? 'Saved' : 'Charities', icon: signedIn ? 'heart-outline' : 'store-outline' },
-    { name: accountName, label: signedIn ? 'Account' : 'Sign in', icon: 'account-outline' },
+    { name: 'Sell' as const, label: 'Sell', icon: 'plus' },
+    {
+      name: savedName,
+      label: signedIn ? 'Saved' : 'Charities',
+      icon: signedIn ? 'heart-outline' : 'store-outline',
+    },
+    {
+      name: accountName,
+      label: signedIn ? 'Account' : 'Sign in',
+      icon: 'account-outline',
+    },
   ];
 
   const active = (name: string) => {
-    if (name === 'Shop') return ['Shop', 'Product', 'Search'].includes(routeName);
-    if (name === 'CharityList') return routeName.startsWith('Charity') || routeName === 'Events';
-    if (name === 'Account' || name === 'Login') return ['Account', 'Login', 'Messages', 'Notifications'].includes(routeName);
+    if (name === 'Shop')
+      return ['Shop', 'Product', 'Search'].includes(routeName);
+    if (name === 'CharityList')
+      return routeName.startsWith('Charity') || routeName === 'Events';
+    if (name === 'Account' || name === 'Login')
+      return ['Account', 'Login', 'Messages', 'Notifications'].includes(
+        routeName,
+      );
     if (name === 'Favorites') return routeName === 'Favorites';
     return routeName === name;
   };
@@ -52,6 +70,8 @@ export function PhoneTabBar() {
         return (
           <Pressable
             key={tab.label || 'sell'}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
             accessibilityLabel={isSell ? 'Sell an item' : tab.label}
             style={[styles.tab, isSell && styles.sellSlot]}
             onPress={() => {
@@ -60,17 +80,24 @@ export function PhoneTabBar() {
                 return;
               }
               navigation.navigate(tab.name as never);
-            }}>
+            }}
+          >
             {isSell ? (
               <View style={styles.sell}>
                 <Icon name="plus" size={26} color={colors.white} />
               </View>
             ) : (
               <View style={[styles.iconWrap, on && styles.iconWrapOn]}>
-                <Icon name={tab.icon} size={21} color={on ? colors.primary : colors.muted} />
+                <Icon
+                  name={tab.icon}
+                  size={21}
+                  color={on ? colors.primary : colors.muted}
+                />
               </View>
             )}
-            {isSell ? null : <Text style={[styles.label, on && styles.labelOn]}>{tab.label}</Text>}
+            <Text style={[styles.label, (on || isSell) && styles.labelOn]}>
+              {tab.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -92,7 +119,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
   },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingBottom: 4 },
+  tab: {
+    minHeight: 48,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingBottom: 4,
+  },
   sellSlot: { width: 72, flex: 0 },
   sell: {
     marginTop: -22,
@@ -105,7 +139,13 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: colors.white,
   },
-  iconWrap: { width: 48, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  iconWrap: {
+    width: 48,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   iconWrapOn: { backgroundColor: colors.primarySoft },
   label: { fontSize: 11, fontWeight: '600', color: colors.muted },
   labelOn: { color: colors.primary },
