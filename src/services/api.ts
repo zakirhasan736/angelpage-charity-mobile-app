@@ -6,7 +6,9 @@ function resolveApiBase(url: string) {
   const base = url || 'https://api.angelpage.shop/api';
   // The Android emulator reaches the computer through 10.0.2.2, not localhost.
   if (Platform.OS === 'android') {
-    return base.replace('://localhost', '://10.0.2.2').replace('://127.0.0.1', '://10.0.2.2');
+    return base
+      .replace('://localhost', '://10.0.2.2')
+      .replace('://127.0.0.1', '://10.0.2.2');
   }
   return base;
 }
@@ -36,20 +38,28 @@ export function errorMessage(error: unknown, fallback: string) {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data;
     if (data && typeof data === 'object' && !Array.isArray(data)) {
-      const body = data as { message?: string; error?: string; errors?: { msg?: string }[] };
+      const body = data as {
+        message?: string;
+        error?: string;
+        errors?: { msg?: string }[];
+      };
       const detail = body.errors?.map(item => item.msg).find(Boolean);
       if (detail) return detail;
-      if (body.message || body.error) return body.message || body.error || fallback;
+      if (body.message || body.error)
+        return body.message || body.error || fallback;
     }
     if (!error.response) {
-      return 'The Angelpage API is not reachable. Start it, then check API_URL.';
+      return 'We could not connect. Check your internet connection and try again.';
     }
-    const server = String(error.response.headers?.server || '');
-    const empty = data == null || data === '';
-    if (empty && (server.toLowerCase().includes('airtunes') || error.response.status === 403)) {
-      return 'Port 5000 on this Mac is AirPlay, so the shop API did not answer. Start the Angelpage API on a free port and set API_URL.';
-    }
-    return error.message || fallback;
+    if (error.response.status === 429)
+      return 'Please wait a moment before trying again.';
+    if (error.response.status >= 500)
+      return 'Angelpage is temporarily unavailable. Please try again shortly.';
+    if (error.response.status === 401)
+      return 'Please sign in again to continue.';
+    if (error.response.status === 403)
+      return 'Your account does not have access to this action.';
+    return fallback;
   }
   if (error instanceof Error && error.message) return error.message;
   return fallback;
@@ -78,9 +88,17 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(
   response => response,
   async error => {
-    const original = error.config as { _retry?: boolean; url?: string } | undefined;
+    const original = error.config as
+      | { _retry?: boolean; url?: string }
+      | undefined;
     const status = error.response?.status;
-    if (status !== 401 || !original || original._retry || !refreshToken || original.url?.includes('/auth/refresh')) {
+    if (
+      status !== 401 ||
+      !original ||
+      original._retry ||
+      !refreshToken ||
+      original.url?.includes('/auth/refresh')
+    ) {
       return Promise.reject(error);
     }
     original._retry = true;

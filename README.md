@@ -65,3 +65,15 @@ npm run android:release
 
 Push registration uses `POST /api/notification/devices` with `platform` `ios` or `android`. The API sends APNs when the Apple key is set and FCM when `FCM_SERVICE_ACCOUNT` is set. Either platform can be off without affecting the other.
 # angelpage-charity-mobile-app
+
+## Mobile experience review
+
+See [docs/MOBILE_REVIEW.md](docs/MOBILE_REVIEW.md) for screen coverage, API contract findings, validation and remaining website parity work. The app continues to use `https://api.angelpage.shop/api` by default when `API_URL` is absent. For a production configuration, start from `env/production.env` and supply the intended payment/app keys outside git.
+
+Checks:
+
+```bash
+./node_modules/.bin/tsc --noEmit
+npm run lint -- --quiet
+npm test -- --runInBand
+```

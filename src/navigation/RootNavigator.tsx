@@ -7,7 +7,13 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { ProductScreen, ShopScreen } from '../screens/ShopScreens';
 import { SellScreen } from '../screens/SellScreen';
 import { CartScreen, CheckoutScreen } from '../screens/CommerceScreens';
-import { LoginScreen, MfaScreen, RegisterScreen, ResetPasswordScreen, VerifyEmailScreen } from '../screens/AuthScreens';
+import {
+  LoginScreen,
+  MfaScreen,
+  RegisterScreen,
+  ResetPasswordScreen,
+  VerifyEmailScreen,
+} from '../screens/AuthScreens';
 import {
   AboutScreen,
   BlogPostScreen,
@@ -28,22 +34,35 @@ import {
   ReelsScreen,
   SearchScreen,
 } from '../screens/DiscoverScreens';
-import { AccountScreen, ChatScreen, MessagesScreen, ReelComposerScreen } from '../screens/AccountScreens';
+import {
+  AccountScreen,
+  ChatScreen,
+  MessagesScreen,
+  ReelComposerScreen,
+} from '../screens/AccountScreens';
 import { AdminScreen } from '../screens/AdminScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+function NavigatorLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={{ flex: 1 }}>
+      {children}
+      <PhoneTabBar />
+    </View>
+  );
+}
 
 export function RootNavigator() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Navigator
-        layout={({ children }) => (
-          <View style={{ flex: 1 }}>
-            {children}
-            <PhoneTabBar />
-          </View>
-        )}
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FAF8FB' } }}>
+        layout={NavigatorLayout}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: '#FAF8FB' },
+        }}
+      >
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Shop" component={ShopScreen} />
         <Stack.Screen name="Sell" component={SellScreen} />

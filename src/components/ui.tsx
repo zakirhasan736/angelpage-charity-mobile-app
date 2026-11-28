@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
   Linking,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,12 +17,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { colors, space } from '../theme';
 import { useAppSelector } from '../store';
 import { SITE } from '../lib/images';
-import { isPartnerListing, openPartnerListing, partnerChip } from '../lib/links';
+import {
+  isPartnerListing,
+  openPartnerListing,
+  partnerChip,
+} from '../lib/links';
 import { charityName, productImage, productSlug, type Product } from '../types';
 import { money } from '../lib/money';
 import type { RootStackParamList } from '../navigation/types';
@@ -28,17 +35,47 @@ export function Screen({
   children,
   scroll = true,
   footer,
+  refreshing = false,
+  onRefresh,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
   footer?: React.ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const route = useRoute();
+  const focusedFlow = [
+    'Login',
+    'Register',
+    'ResetPassword',
+    'VerifyEmail',
+    'Mfa',
+    'Sell',
+    'Checkout',
+    'Donate',
+    'Chat',
+    'ReelComposer',
+  ].includes(route.name);
   const body = scroll ? (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: insets.bottom + space.tab + 24 }}
+      contentContainerStyle={{
+        paddingBottom: insets.bottom + (focusedFlow ? 24 : space.tab + 24),
+      }}
+      keyboardDismissMode="on-drag"
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        ) : undefined
+      }
       keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
       {children}
     </ScrollView>
   ) : (
@@ -47,28 +84,71 @@ export function Screen({
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <AppHeader />
-      {body}
-      {footer}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {body}
+        {footer}
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 export function AppHeader() {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const count = useAppSelector(state => state.cart.lines.reduce((sum, line) => sum + line.quantity, 0));
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute();
+  const root = ['Home', 'Shop', 'Favorites', 'Account', 'CharityList'].includes(
+    route.name,
+  );
+  const back = !root;
+  const count = useAppSelector(state =>
+    state.cart.lines.reduce((sum, line) => sum + line.quantity, 0),
+  );
   return (
     <View style={styles.header}>
-      <Pressable accessibilityLabel="Open menu" onPress={() => navigation.navigate('Menu')} style={styles.iconBtn}>
-        <Icon name="menu" size={24} color={colors.ink} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={back ? 'Go back' : 'Open menu'}
+        onPress={() =>
+          back
+            ? navigation.canGoBack()
+              ? navigation.goBack()
+              : navigation.navigate('Home')
+            : navigation.navigate('Menu')
+        }
+        style={styles.iconBtn}
+      >
+        <Icon
+          name={back ? 'arrow-left' : 'menu'}
+          size={24}
+          color={colors.ink}
+        />
       </Pressable>
-      <Pressable onPress={() => navigation.navigate('Home')} accessibilityLabel="Angelpage home">
-        <Image source={require('../../assets/brand/angelpage-logo.png')} style={styles.logo} resizeMode="contain" />
+      <Pressable
+        onPress={() => navigation.navigate('Home')}
+        accessibilityLabel="Angelpage home"
+      >
+        <Image
+          source={require('../../assets/brand/angelpage-logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
       </Pressable>
       <View style={styles.headerRight}>
-        <Pressable accessibilityLabel="Search with a photo" onPress={() => navigation.navigate('Search')} style={styles.iconBtn}>
+        <Pressable
+          accessibilityLabel="Search with a photo"
+          onPress={() => navigation.navigate('Search')}
+          style={styles.iconBtn}
+        >
           <Icon name="camera-outline" size={22} color={colors.ink} />
         </Pressable>
-        <Pressable accessibilityLabel="Basket" onPress={() => navigation.navigate('Cart')} style={styles.iconBtn}>
+        <Pressable
+          accessibilityLabel="Basket"
+          onPress={() => navigation.navigate('Cart')}
+          style={styles.iconBtn}
+        >
           <Icon name="shopping-outline" size={22} color={colors.ink} />
           {count > 0 ? (
             <View style={styles.badge}>
@@ -89,29 +169,73 @@ export function Field({
   secureTextEntry,
   keyboardType,
   multiline,
+  error,
 }: {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
   secureTextEntry?: boolean;
-  keyboardType?: 'default' | 'email-address' | 'number-pad' | 'phone-pad' | 'decimal-pad';
+  keyboardType?:
+    | 'default'
+    | 'email-address'
+    | 'number-pad'
+    | 'phone-pad'
+    | 'decimal-pad';
   multiline?: boolean;
+  error?: string;
 }) {
+  const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={colors.muted}
-        secureTextEntry={secureTextEntry}
-        keyboardType={keyboardType}
-        autoCapitalize={keyboardType === 'email-address' ? 'none' : 'sentences'}
-        multiline={multiline}
-        style={[styles.input, multiline && styles.multiline]}
-      />
+      <View>
+        <TextInput
+          accessibilityLabel={label}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          autoCorrect={!secureTextEntry && keyboardType !== 'email-address'}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={colors.muted}
+          secureTextEntry={secureTextEntry && !visible}
+          keyboardType={keyboardType}
+          autoCapitalize={
+            secureTextEntry || keyboardType === 'email-address'
+              ? 'none'
+              : 'sentences'
+          }
+          multiline={multiline}
+          style={[
+            styles.input,
+            multiline && styles.multiline,
+            focused && styles.inputFocused,
+            error && styles.inputError,
+            secureTextEntry && { paddingRight: 52 },
+          ]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+            onPress={() => setVisible(!visible)}
+            style={styles.passwordToggle}
+          >
+            <Icon
+              name={visible ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color={colors.body}
+            />
+          </Pressable>
+        ) : null}
+      </View>
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.noticeText}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -131,21 +255,49 @@ export function Button({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{
+        disabled: Boolean(disabled || loading),
+        busy: Boolean(loading),
+      }}
       onPress={onPress}
       disabled={disabled || loading}
-      style={[
+      style={({ pressed }) => [
         styles.button,
+        pressed && { opacity: 0.8, transform: [{ scale: 0.99 }] },
         tone === 'primary' && styles.buttonPrimary,
         tone === 'dark' && styles.buttonDark,
         tone === 'ghost' && styles.buttonGhost,
         (disabled || loading) && styles.disabled,
-      ]}>
-      {loading ? <ActivityIndicator color={tone === 'ghost' ? colors.primary : colors.white} /> : <Text style={[styles.buttonText, tone === 'ghost' && styles.buttonGhostText]}>{label}</Text>}
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator
+          color={tone === 'ghost' ? colors.primary : colors.white}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.buttonText,
+            tone === 'ghost' && styles.buttonGhostText,
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
 
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+export function SectionTitle({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
   return (
     <View style={styles.sectionTitle}>
       <Text style={styles.sectionText}>{title}</Text>
@@ -158,27 +310,72 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
-export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+export function Chip({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active?: boolean;
+  onPress: () => void;
+}) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: Boolean(active) }}
+      onPress={onPress}
+      style={[styles.chip, active && styles.chipActive]}
+    >
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-export function Notice({ text, tone = 'error' }: { text: string; tone?: 'error' | 'ok' }) {
+export function Notice({
+  text,
+  tone = 'error',
+}: {
+  text: string;
+  tone?: 'error' | 'ok';
+}) {
   return (
-    <View style={[styles.notice, tone === 'ok' && styles.noticeOk]}>
-      <Text style={[styles.noticeText, tone === 'ok' && styles.noticeOkText]}>{text}</Text>
+    <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={[styles.notice, tone === 'ok' && styles.noticeOk]}
+    >
+      <Text style={[styles.noticeText, tone === 'ok' && styles.noticeOkText]}>
+        {text}
+      </Text>
     </View>
   );
 }
 
-export function Empty({ title, body }: { title: string; body: string }) {
+export function Empty({
+  title,
+  body,
+  action,
+  onAction,
+}: {
+  title: string;
+  body: string;
+  action?: string;
+  onAction?: () => void;
+}) {
   return (
     <View style={styles.empty}>
+      <View style={styles.emptyIcon}>
+        <Icon name="heart-outline" size={28} color={colors.primary} />
+      </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyBody}>{body}</Text>
+      {action && onAction ? (
+        <View style={{ marginTop: 16 }}>
+          <Button label={action} onPress={onAction} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -197,15 +394,26 @@ export function PoweredBy() {
       accessibilityRole="link"
       accessibilityLabel="Powered by nextcreavo.com"
       onPress={() => Linking.openURL('https://nextcreavo.com')}
-      style={styles.powered}>
-      <Image source={require('../../assets/brand/favicon.png')} style={styles.poweredMark} />
+      style={styles.powered}
+    >
+      <Image
+        source={require('../../assets/brand/favicon.png')}
+        style={styles.poweredMark}
+      />
       <Text style={styles.poweredText}>Powered by nextcreavo.com</Text>
     </Pressable>
   );
 }
 
-export function ProductCard({ product, style }: { product: Product; style?: StyleProp<ViewStyle> }) {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+export function ProductCard({
+  product,
+  style,
+}: {
+  product: Product;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const image = productImage(product);
   const partner = isPartnerListing(product);
   return (
@@ -213,20 +421,54 @@ export function ProductCard({ product, style }: { product: Product; style?: Styl
       style={[styles.card, style]}
       onPress={() => {
         if (partner) {
-          openPartnerListing(product).catch(() => navigation.navigate('Product', { slug: productSlug(product) }));
+          openPartnerListing(product).catch(() =>
+            navigation.navigate('Product', { slug: productSlug(product) }),
+          );
           return;
         }
         navigation.navigate('Product', { slug: productSlug(product) });
-      }}>
-      {image ? <Image source={{ uri: image }} style={styles.cardImage} /> : <Image source={{ uri: SITE.productPlaceholder }} style={styles.cardImage} />}
-      <Text numberOfLines={1} style={styles.cardCharity}>{partner ? partnerChip(product) : charityName(product)}</Text>
-      <Text numberOfLines={2} style={styles.cardName}>{product.name || 'Listing'}</Text>
+      }}
+    >
+      {image ? (
+        <Image source={{ uri: image }} style={styles.cardImage} />
+      ) : (
+        <Image
+          source={{ uri: SITE.productPlaceholder }}
+          style={styles.cardImage}
+        />
+      )}
+      <Text numberOfLines={1} style={styles.cardCharity}>
+        {partner ? partnerChip(product) : charityName(product)}
+      </Text>
+      <Text numberOfLines={2} style={styles.cardName}>
+        {product.name || 'Listing'}
+      </Text>
       <Text style={styles.cardPrice}>{money(product.price)}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  inputFocused: { borderColor: colors.primary, borderWidth: 2 },
+  inputError: { borderColor: colors.danger },
+  passwordToggle: {
+    position: 'absolute',
+    right: 2,
+    top: 2,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   header: {
@@ -239,11 +481,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: { width: 132, height: 42 },
-  powered: { marginTop: 18, marginBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  powered: {
+    marginTop: 18,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   poweredMark: { width: 18, height: 18 },
   poweredText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
-  headerRight: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
-  iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
+  headerRight: {
+    marginLeft: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+  },
   badge: {
     position: 'absolute',
     top: 4,
@@ -258,7 +517,12 @@ const styles = StyleSheet.create({
   },
   badgeText: { color: colors.white, fontSize: 9, fontWeight: '700' },
   field: { marginBottom: 12 },
-  label: { marginBottom: 6, color: colors.body, fontSize: 13, fontWeight: '600' },
+  label: {
+    marginBottom: 6,
+    color: colors.body,
+    fontSize: 13,
+    fontWeight: '600',
+  },
   input: {
     minHeight: 48,
     borderRadius: 14,
@@ -270,10 +534,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   multiline: { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' },
-  button: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  button: {
+    minHeight: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
   buttonPrimary: { backgroundColor: colors.primary },
   buttonDark: { backgroundColor: colors.ink },
-  buttonGhost: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  buttonGhost: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
   buttonText: { color: colors.white, fontSize: 15, fontWeight: '700' },
   buttonGhostText: { color: colors.ink },
   disabled: { opacity: 0.55 },
@@ -285,12 +559,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  sectionText: { fontSize: 22, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
+  sectionText: {
+    flex: 1,
+    marginRight: 12,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.ink,
+    letterSpacing: -0.3,
+  },
   sectionAction: { color: colors.primary, fontWeight: '700', fontSize: 14 },
   chip: {
     paddingHorizontal: 14,
-    height: 36,
-    borderRadius: 18,
+    minHeight: 44,
+    paddingVertical: 8,
+    borderRadius: 22,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
@@ -298,16 +580,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 8,
   },
-  chipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  chipActive: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
   chipText: { color: colors.body, fontSize: 13, fontWeight: '600' },
   chipTextActive: { color: colors.primary },
-  notice: { backgroundColor: '#FDECEF', borderRadius: 14, padding: 12, marginBottom: 12 },
+  notice: {
+    backgroundColor: '#FDECEF',
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 12,
+  },
   noticeOk: { backgroundColor: colors.okBg },
   noticeText: { color: colors.danger, fontSize: 13 },
   noticeOkText: { color: colors.ok },
   empty: { padding: 28, alignItems: 'center' },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  emptyBody: { marginTop: 6, color: colors.muted, textAlign: 'center', lineHeight: 20 },
+  emptyBody: {
+    marginTop: 6,
+    color: colors.muted,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
   loading: { padding: 32, alignItems: 'center' },
   card: {
     backgroundColor: colors.white,
@@ -319,7 +614,26 @@ const styles = StyleSheet.create({
   },
   cardImage: { height: 160, backgroundColor: colors.primaryWash },
   imageFallback: { backgroundColor: colors.primarySoft },
-  cardCharity: { marginTop: 8, marginHorizontal: 10, color: colors.primary, fontSize: 11, fontWeight: '700' },
-  cardName: { marginHorizontal: 10, marginTop: 2, color: colors.ink, fontSize: 14, fontWeight: '600', minHeight: 36 },
-  cardPrice: { margin: 10, marginTop: 4, color: colors.ink, fontSize: 15, fontWeight: '700' },
+  cardCharity: {
+    marginTop: 8,
+    marginHorizontal: 10,
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  cardName: {
+    marginHorizontal: 10,
+    marginTop: 2,
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: '600',
+    minHeight: 36,
+  },
+  cardPrice: {
+    margin: 10,
+    marginTop: 4,
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '700',
+  },
 });

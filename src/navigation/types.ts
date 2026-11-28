@@ -1,14 +1,26 @@
 export type RootStackParamList = {
   Home: undefined;
-  Shop: { category?: string; subcategory?: string; title?: string; query?: string } | undefined;
+  Shop:
+    | {
+        category?: string;
+        subcategory?: string;
+        title?: string;
+        query?: string;
+      }
+    | undefined;
   Sell: undefined;
   Favorites: undefined;
   Account: undefined;
   Login: { intent?: 'sell' } | undefined;
   Register: { intent?: 'sell' } | undefined;
   ResetPassword: { token?: string } | undefined;
-  VerifyEmail: { email: string; role?: string };
-  Mfa: { mfaToken: string; method?: string; emailHint?: string };
+  VerifyEmail: { intent?: 'sell'; email: string; role?: string };
+  Mfa: {
+    intent?: 'sell';
+    mfaToken: string;
+    method?: string;
+    emailHint?: string;
+  };
   Menu: undefined;
   Search: { photoQuery?: string } | undefined;
   Product: { slug: string };
@@ -25,7 +37,12 @@ export type RootStackParamList = {
   Reels: { item?: string } | undefined;
   ReelComposer: undefined;
   Messages: undefined;
-  Chat: { conversationId: string; title?: string; recipientId?: string; recipientType?: string };
+  Chat: {
+    conversationId: string;
+    title?: string;
+    recipientId?: string;
+    recipientType?: string;
+  };
   Notifications: undefined;
   HowItWorks: undefined;
   About: undefined;

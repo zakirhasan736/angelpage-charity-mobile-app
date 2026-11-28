@@ -6,7 +6,7 @@ export const colors = {
   ink: '#0B0112',
   text: '#1C1522',
   body: '#474648',
-  muted: '#8A888C',
+  muted: '#6E6475',
   line: '#ECE8EE',
   canvas: '#FAF8FB',
   white: '#FFFFFF',
