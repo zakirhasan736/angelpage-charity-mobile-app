@@ -31,7 +31,6 @@ import {
   fetchEvents,
   fetchPost,
   fetchPosts,
-  fetchReels,
   fetchStoreProducts,
   searchByImage,
   smartSearch,
@@ -829,56 +828,6 @@ export function BlogPostScreen({
         style={styles.banner}
       />
       <Text style={styles.body}>{text}</Text>
-    </Page>
-  );
-}
-
-export function ReelsScreen({
-  navigation,
-}: NativeStackScreenProps<RootStackParamList, 'Reels'>) {
-  const resource = useResource(fetchReels);
-  const items = resource.data || [];
-  return (
-    <Page
-      title="Reels"
-      refreshing={resource.loading}
-      onRefresh={resource.reload}
-    >
-      <ResourceState {...resource} empty={!items.length} title="No reels yet" />
-      <Image source={{ uri: SITE.impact }} style={styles.banner} />
-      <Button
-        label="Record a story"
-        onPress={() => navigation.navigate('ReelComposer')}
-      />
-      {items.map(item => {
-        const media = (item.media || {}) as {
-          url?: string;
-          thumbnailUrl?: string;
-        };
-        return (
-          <View key={String(item._id || item.slug)} style={styles.cardRow}>
-            {media.thumbnailUrl || media.url ? (
-              <Image
-                source={{ uri: media.thumbnailUrl || media.url }}
-                style={styles.banner}
-              />
-            ) : null}
-            <Text style={styles.cardTitle}>
-              {String(item.title || 'Story')}
-            </Text>
-            {media.url ? (
-              <Button
-                label="Open story"
-                tone="ghost"
-                onPress={() =>
-                  Linking.openURL(media.url!).catch(() => undefined)
-                }
-              />
-            ) : null}
-            <Text style={styles.body}>{String(item.caption || '')}</Text>
-          </View>
-        );
-      })}
     </Page>
   );
 }

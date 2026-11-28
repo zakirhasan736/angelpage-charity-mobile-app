@@ -82,7 +82,7 @@ export function LoginScreen({
       );
       await saveSession(session);
       dispatch(setUser(session));
-      navigation.navigate(route.params?.intent === 'sell' ? 'Sell' : 'Home');
+      navigation.navigate(route.params?.intent === 'sell' ? 'Sell' : route.params?.intent === 'story' ? 'ReelComposer' : 'Home');
     } catch (reason) {
       setError(errorMessage(reason, 'Sign-in failed.'));
     } finally {
@@ -355,7 +355,7 @@ export function MfaScreen({
       );
       await saveSession(session);
       dispatch(setUser(session));
-      navigation.navigate(route.params.intent === 'sell' ? 'Sell' : 'Home');
+      navigation.navigate(route.params.intent === 'sell' ? 'Sell' : route.params.intent === 'story' ? 'ReelComposer' : 'Home');
     } catch (reason) {
       setError(errorMessage(reason, 'That code was not accepted.'));
     } finally {
@@ -466,12 +466,13 @@ export function ResetPasswordScreen({
 const styles = StyleSheet.create({
   pad: { padding: space.screen },
   logo: { width: 148, height: 48, marginBottom: 12 },
-  hero: { width: '100%', height: 160, borderRadius: 20, marginBottom: 16 },
+  hero: { width: '100%', height: 96, borderRadius: 20, marginBottom: 16 },
   title: { fontSize: 28, fontWeight: '700', color: colors.ink },
   sub: { color: colors.muted, marginTop: 6, marginBottom: 14, lineHeight: 20 },
   roles: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   role: {
     flex: 1,
+    minHeight: 48,
     padding: 12,
     borderRadius: 14,
     borderWidth: 1,

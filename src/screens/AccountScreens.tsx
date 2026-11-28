@@ -85,6 +85,7 @@ const CHARITY_TABS = [
 
 export function AccountScreen({
   navigation,
+  route,
 }: NativeStackScreenProps<RootStackParamList, 'Account'>) {
   const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.session.user);
@@ -103,7 +104,8 @@ export function AccountScreen({
       )[item.id] || item.id.toLowerCase();
     return (user.permissions || []).includes(permission);
   });
-  const [selected, setSelected] = useState('Overview');
+  const [selected, setSelected] = useState(route.params?.tab || 'Overview');
+  useEffect(() => { if (route.params?.tab) setSelected(route.params.tab); }, [route.params?.tab]);
   const tab = tabs.some(item => item.id === selected)
     ? selected
     : tabs[0]?.id || '';
@@ -681,77 +683,6 @@ export function ChatScreen({
               setError(errorMessage(reason, 'Message not sent.'));
             } finally {
               setSending(false);
-            }
-          }}
-        />
-      </View>
-    </Screen>
-  );
-}
-
-export function ReelComposerScreen({
-  navigation,
-}: NativeStackScreenProps<RootStackParamList, 'ReelComposer'>) {
-  const user = useAppSelector(state => state.session.user);
-  const [title, setTitle] = useState('');
-  const [file, setFile] = useState<LocalFile | null>(null);
-  const [error, setError] = useState('');
-  const [done, setDone] = useState('');
-  const [busy, setBusy] = useState(false);
-  if (!user)
-    return (
-      <Screen>
-        <Empty
-          title="Share your story"
-          body="Sign in to share with the Angelpage community."
-          action="Sign in"
-          onAction={() => navigation.navigate('Login')}
-        />
-      </Screen>
-    );
-  return (
-    <Screen>
-      <View style={styles.pad}>
-        <Text style={styles.title}>New reel</Text>
-        <Field
-          label="Title"
-          value={title}
-          onChangeText={setTitle}
-          placeholder="A short title"
-        />
-        <Text style={styles.body}>
-          Record video with the microphone on, or attach a voice note. Stories
-          wait for review before they are public, the same as the website.
-        </Text>
-        {error ? <Notice text={error} /> : null}
-        {done ? <Notice text={done} tone="ok" /> : null}
-        <CaptureActions onPhoto={setFile} onVideo={setFile} />
-        <View style={styles.gap}>
-          <VoiceNoteButton onFile={setFile} />
-        </View>
-        <Text style={styles.meta}>{file ? file.name : 'No media yet'}</Text>
-        <Button
-          label="Share with Angelpage"
-          disabled={!file}
-          loading={busy}
-          onPress={async () => {
-            if (!file) return;
-            setBusy(true);
-            try {
-              await uploadGallery(
-                file,
-                title || 'Community story',
-                '',
-                file.type.startsWith('video') || file.type.startsWith('audio')
-                  ? 'reel'
-                  : 'photo',
-              );
-              setDone('Submitted for review.');
-              navigation.navigate('Reels');
-            } catch (reason) {
-              setError(errorMessage(reason, 'The story was not uploaded.'));
-            } finally {
-              setBusy(false);
             }
           }}
         />
