@@ -1,0 +1,25 @@
+name: Mobile checks
+on:
+  pull_request:
+  push:
+    branches: [codex/mobile-community-redesign]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: ./node_modules/.bin/tsc --noEmit
+      - run: npm run lint
+      - run: npm test -- --runInBand
+      - name: Bundle Android
+        run: ./node_modules/.bin/react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/angelpage.android.js --assets-dest /tmp/android-assets
+      - name: Bundle iOS
+        run: ./node_modules/.bin/react-native bundle --platform ios --dev false --entry-file index.js --bundle-output /tmp/angelpage.ios.js --assets-dest /tmp/ios-assets

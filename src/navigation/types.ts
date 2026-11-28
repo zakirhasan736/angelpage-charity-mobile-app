@@ -10,13 +10,13 @@ export type RootStackParamList = {
     | undefined;
   Sell: undefined;
   Favorites: undefined;
-  Account: undefined;
-  Login: { intent?: 'sell' } | undefined;
-  Register: { intent?: 'sell' } | undefined;
+  Account: { tab?: string } | undefined;
+  Login: { intent?: 'sell' | 'story' } | undefined;
+  Register: { intent?: 'sell' | 'story' } | undefined;
   ResetPassword: { token?: string } | undefined;
-  VerifyEmail: { intent?: 'sell'; email: string; role?: string };
+  VerifyEmail: { intent?: 'sell' | 'story'; email: string; role?: string };
   Mfa: {
-    intent?: 'sell';
+    intent?: 'sell' | 'story';
     mfaToken: string;
     method?: string;
     emailHint?: string;
@@ -34,7 +34,7 @@ export type RootStackParamList = {
   Donate: { slug: string };
   Blog: undefined;
   BlogPost: { slug: string };
-  Reels: { item?: string } | undefined;
+  Reels: { item?: string; tag?: string; charityId?: string } | undefined;
   ReelComposer: undefined;
   Messages: undefined;
   Chat: {

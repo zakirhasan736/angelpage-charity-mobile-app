@@ -19,6 +19,7 @@ const HIDDEN = new Set([
   'Donate',
   'Chat',
   'ReelComposer',
+  'Reels',
 ]);
 
 export function PhoneTabBar() {
@@ -31,16 +32,15 @@ export function PhoneTabBar() {
   const signedIn = Boolean(useAppSelector(state => state.session.user));
   if (HIDDEN.has(routeName)) return null;
 
-  const savedName = signedIn ? 'Favorites' : 'CharityList';
   const accountName = signedIn ? 'Account' : 'Login';
   const tabs = [
     { name: 'Home' as const, label: 'Home', icon: 'home-variant-outline' },
     { name: 'Shop' as const, label: 'Shop', icon: 'view-grid-outline' },
     { name: 'Sell' as const, label: 'Sell', icon: 'plus' },
     {
-      name: savedName,
-      label: signedIn ? 'Saved' : 'Charities',
-      icon: signedIn ? 'heart-outline' : 'store-outline',
+      name: 'Reels' as const,
+      label: 'Stories',
+      icon: 'play-circle-outline',
     },
     {
       name: accountName,

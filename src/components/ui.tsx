@@ -535,8 +535,8 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' },
   button: {
-    minHeight: 48,
-    borderRadius: 24,
+    minHeight: 50,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
@@ -606,19 +606,19 @@ const styles = StyleSheet.create({
   loading: { padding: 32, alignItems: 'center' },
   card: {
     backgroundColor: colors.white,
-    borderRadius: 18,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: colors.line,
     overflow: 'hidden',
     marginBottom: 12,
   },
-  cardImage: { height: 160, backgroundColor: colors.primaryWash },
+  cardImage: { aspectRatio: 0.9, backgroundColor: colors.primaryWash },
   imageFallback: { backgroundColor: colors.primarySoft },
   cardCharity: {
     marginTop: 8,
     marginHorizontal: 10,
     color: colors.primary,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   cardName: {

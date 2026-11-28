@@ -31,15 +31,15 @@ import {
   LegalScreen,
   MenuScreen,
   NotificationsScreen,
-  ReelsScreen,
   SearchScreen,
 } from '../screens/DiscoverScreens';
 import {
   AccountScreen,
   ChatScreen,
   MessagesScreen,
-  ReelComposerScreen,
 } from '../screens/AccountScreens';
+import { ReelComposerScreen } from '../screens/ReelComposerScreen';
+import { ReelsScreen } from '../screens/ReelsScreen';
 import { AdminScreen } from '../screens/AdminScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
