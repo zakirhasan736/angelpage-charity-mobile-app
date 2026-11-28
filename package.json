@@ -1,0 +1,61 @@
+{
+  "name": "Angelpage",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "ios:release": "bash scripts/ios-release.sh",
+    "android:release": "bash scripts/android-release.sh",
+    "postinstall": "node scripts/patch-audio-recorder-ios.js && node scripts/patch-xcode27-devicehub.js && node scripts/patch-stripe-enum.js",
+    "lint": "eslint .",
+    "start": "react-native start",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native/new-app-screen": "0.80.2",
+    "@react-navigation/native": "7.5.1",
+    "@react-navigation/native-stack": "7.21.0",
+    "@reduxjs/toolkit": "2.14.0",
+    "@stripe/stripe-react-native": "0.50.3",
+    "axios": "1.21.1",
+    "react": "19.1.0",
+    "react-native": "0.80.2",
+    "react-native-audio-recorder-player": "3.6.12",
+    "react-native-gesture-handler": "2.30.0",
+    "react-native-image-picker": "8.3.0",
+    "react-native-reanimated": "3.19.1",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-screens": "4.24.0",
+    "react-native-vector-icons": "10.3.0",
+    "react-native-vision-camera": "4.7.3",
+    "react-native-worklets-core": "1.6.3",
+    "react-redux": "9.3.1",
+    "socket.io-client": "4.8.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "19.1.1",
+    "@react-native-community/cli-platform-android": "19.1.1",
+    "@react-native-community/cli-platform-ios": "19.1.1",
+    "@react-native/babel-preset": "0.80.2",
+    "@react-native/eslint-config": "0.80.2",
+    "@react-native/metro-config": "0.80.2",
+    "@react-native/typescript-config": "0.80.2",
+    "@types/jest": "^29.5.13",
+    "@types/react": "^19.1.0",
+    "@types/react-test-renderer": "^19.1.0",
+    "eslint": "^8.19.0",
+    "jest": "^29.6.3",
+    "prettier": "2.8.8",
+    "react-native-dotenv": "3.4.11",
+    "react-test-renderer": "19.1.0",
+    "typescript": "5.0.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
