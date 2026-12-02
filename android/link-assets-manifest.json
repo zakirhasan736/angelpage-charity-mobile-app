@@ -1,0 +1,33 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Lustria-Regular.ttf",
+      "sha1": "1092ed608df50193520a6aae7671cc23dc6bf71a"
+    },
+    {
+      "path": "assets/fonts/OFL-Lustria.txt",
+      "sha1": "59ae8d00a2ff665ed42a30c51cbec5cb8bee90e5"
+    },
+    {
+      "path": "assets/fonts/OFL-Poppins.txt",
+      "sha1": "525d837a484cdc20696e1afea410d34c971432bf"
+    },
+    {
+      "path": "assets/fonts/Poppins-Bold.ttf",
+      "sha1": "875cf0cecd647bcf22e79d633d868c1b1ec98dfa"
+    },
+    {
+      "path": "assets/fonts/Poppins-Medium.ttf",
+      "sha1": "283f21b44efbdbf276ba802be2d949a36bbc4233"
+    },
+    {
+      "path": "assets/fonts/Poppins-Regular.ttf",
+      "sha1": "fdd3002e7d814ee47c1c1b8487c72c6bbb3a2d00"
+    },
+    {
+      "path": "assets/fonts/Poppins-SemiBold.ttf",
+      "sha1": "8a4ace9392d06bcb7f8ea2f5169b07e4c383a90d"
+    }
+  ]
+}

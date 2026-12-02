@@ -13,6 +13,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   ],
   config: {
     screens: {
+      Sell: 'product/post-product',
       Product: 'product/:slug',
       Shop: { path: 'shop/:category?/:subcategory?', alias: ['product'] },
       CharityList: 'charity/find-a-charity',
@@ -36,6 +37,11 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Chat: 'messaging/chat/:conversationId',
       ResetPassword: 'auth/reset-password',
       VerifyEmail: 'auth/verify-email',
+      Notifications: 'notifications',
+      Account: 'user/account/:userid?',
+      Cart: 'basket',
+      DonationSuccess: 'events/donation/success',
+      Legal: 'legal/:kind',
       Home: '',
     },
   },

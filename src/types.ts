@@ -36,7 +36,7 @@ export type Product = {
   selectedCharityName?: string;
   selectedCharityId?: string;
   charity?: { _id?: string; id?: string; charityName?: string; profileImage?: string; storefrontId?: string } | string;
-  seller?: { _id?: string; id?: string; firstName?: string; lastName?: string } | string;
+  seller?: { _id?: string; id?: string; firstName?: string; lastName?: string; profileImage?: string; address?: { city?: string; state?: string; country?: string } } | string;
   checkoutMode?: string;
   affiliateUrl?: string;
   ebayAffiliateUrl?: string;
@@ -45,6 +45,12 @@ export type Product = {
   quantity?: number;
   isArchived?: boolean;
   fulfillmentType?: string;
+  weight?: string | number;
+  dimensions?: { height?: string; width?: string; depth?: string };
+  sellAreas?: string[] | string;
+  isPromoted?: boolean;
+  createdAt?: string;
+  sellerType?: string;
 };
 
 export type CartLine = {

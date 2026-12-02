@@ -32,6 +32,14 @@ async function ensureCapture(video: boolean) {
   return true;
 }
 
+/** Pick one photo from the library. Lives here so tests can mock native pickers in one place. */
+export async function pickPhoto(): Promise<LocalFile | null> {
+  const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
+  const asset = result.assets?.[0];
+  if (!asset?.uri) return null;
+  return { uri: asset.uri, type: asset.type || 'image/jpeg', name: asset.fileName || `photo-${Date.now()}.jpg` };
+}
+
 export function CaptureActions({
   onPhoto,
   onVideo,
@@ -46,24 +54,23 @@ export function CaptureActions({
   return (
     <View style={styles.row}>
       <Pressable style={styles.action} onPress={() => setOpen('photo')}>
-        <Icon name="camera-outline" size={20} color={colors.primary} />
+        <Icon name="camera-outline" size={26} color={colors.primary} />
         <Text style={styles.actionText}>Camera</Text>
       </Pressable>
       <Pressable
         style={styles.action}
         onPress={async () => {
-          const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
-          const asset = result.assets?.[0];
-          if (asset?.uri) onPhoto({ uri: asset.uri, type: asset.type || 'image/jpeg', name: asset.fileName || `photo-${Date.now()}.jpg` });
+          const file = await pickPhoto();
+          if (file) onPhoto(file);
         }}>
-        <Icon name="image-outline" size={20} color={colors.primary} />
-        <Text style={styles.actionText}>Library</Text>
+        <Icon name="image-outline" size={26} color={colors.primary} />
+        <Text style={styles.actionText}>Photos</Text>
       </Pressable>
       {allowVideo && onVideo ? (
         <>
           <Pressable style={styles.action} onPress={() => setOpen('video')}>
-            <Icon name="video-outline" size={20} color={colors.primary} />
-            <Text style={styles.actionText}>Video</Text>
+            <Icon name="video-outline" size={26} color={colors.primary} />
+            <Text style={styles.actionText}>Record</Text>
           </Pressable>
           <Pressable
             style={styles.action}
@@ -72,7 +79,7 @@ export function CaptureActions({
               const asset = result.assets?.[0];
               if (asset?.uri) onVideo({ uri: asset.uri, type: asset.type || 'video/mp4', name: asset.fileName || `video-${Date.now()}.mp4` });
             }}>
-            <Icon name="filmstrip" size={20} color={colors.primary} />
+            <Icon name="filmstrip" size={26} color={colors.primary} />
             <Text style={styles.actionText}>Clip</Text>
           </Pressable>
         </>
@@ -177,25 +184,28 @@ export function VoiceNoteButton({ onFile }: { onFile: (file: LocalFile) => void 
 
   return (
     <Pressable style={[styles.action, recording && styles.actionOn]} onPress={toggle}>
-      <Icon name={recording ? 'stop' : 'microphone-outline'} size={20} color={recording ? colors.white : colors.primary} />
+      <Icon name={recording ? 'stop' : 'microphone-outline'} size={26} color={recording ? colors.white : colors.primary} />
       <Text style={[styles.actionText, recording && styles.actionTextOn]}>{recording ? 'Stop' : 'Voice'}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   action: {
-    flexDirection: 'row',
+    flexGrow: 1,
+    flexBasis: 70,
+    height: 76,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    height: 40,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    backgroundColor: colors.primarySoft,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.primaryLine,
   },
-  actionOn: { backgroundColor: colors.danger },
-  actionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  actionOn: { backgroundColor: colors.danger, borderColor: colors.danger },
+  actionText: { color: colors.primary, fontFamily: 'Poppins-SemiBold', fontSize: 12.5 },
   actionTextOn: { color: colors.white },
   modal: { flex: 1, backgroundColor: '#000' },
   preview: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -206,7 +216,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     backgroundColor: '#000',
   },
-  shutter: { width: 68, height: 68, borderRadius: 34, backgroundColor: colors.white },
+  shutter: { width: 74, height: 74, borderRadius: 37, backgroundColor: colors.white, borderWidth: 5, borderColor: 'rgba(255,255,255,0.45)' },
   shutterOn: { backgroundColor: colors.danger },
-  white: { color: colors.white, fontWeight: '700' },
+  white: { color: colors.white, fontFamily: 'Poppins-SemiBold', fontSize: 15 },
 });

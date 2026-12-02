@@ -10,6 +10,19 @@ export async function loadLocalCart(): Promise<CartLine[]> {
   return raw ? (JSON.parse(raw) as CartLine[]) : [];
 }
 
+const RECENT_KEY = 'angelpage.recentSearches';
+
+export async function loadRecentSearches(): Promise<string[]> {
+  const value = await AsyncStorage.getItem(RECENT_KEY);
+  const list = value ? JSON.parse(value) : [];
+  return Array.isArray(list) ? list.map(String) : [];
+}
+
+export async function saveRecentSearches(list: string[]) {
+  if (list.length) await AsyncStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  else await AsyncStorage.removeItem(RECENT_KEY);
+}
+
 export async function saveLocalCart(lines: CartLine[]) {
   await AsyncStorage.setItem(CART_KEY, JSON.stringify(lines));
 }
@@ -67,18 +80,24 @@ export async function updateOrderStatus(body: Record<string, unknown>, guestToke
   });
 }
 
-export async function fetchBought(userId: string) {
-  const { data } = await api.get(`/order/buyer/${userId}/orders`);
-  return listOf<Record<string, unknown>>(data, 'orders').length
-    ? listOf<Record<string, unknown>>(data, 'orders')
-    : listOf<Record<string, unknown>>(data, 'purchases');
+function firstList(data: unknown, keys: string[]) {
+  for (const key of keys) {
+    const list = listOf<Record<string, unknown>>(data, key);
+    if (list.length) return list;
+  }
+  return [] as Record<string, unknown>[];
 }
 
+/** One row per item bought (the API flattens orders into line items). */
+export async function fetchBought(userId: string) {
+  const { data } = await api.get(`/order/buyer/${userId}/orders`);
+  return firstList(data, ['purchaseItems', 'orders', 'purchases']);
+}
+
+/** One row per item sold. */
 export async function fetchSold(userId: string) {
   const { data } = await api.get(`/order/seller/${userId}/sold`);
-  return listOf<Record<string, unknown>>(data, 'orders').length
-    ? listOf<Record<string, unknown>>(data, 'orders')
-    : listOf<Record<string, unknown>>(data, 'sold');
+  return firstList(data, ['soldItems', 'orders', 'sold']);
 }
 
 export async function fetchMyListings() {
@@ -127,8 +146,15 @@ export async function startConversation(body: Record<string, string>) {
 export async function fetchReviews(productId: string) {
   const { data } = await api.get(`/products/${productId}/reviews`);
   return {
-    summary: (data?.summary || {}) as { average?: number; count?: number },
-    reviews: listOf<{ id?: string; rating?: number; comment?: string; user?: { firstName?: string } }>(data, 'reviews'),
+    summary: (data?.summary || {}) as { average?: number; averageRating?: number; count?: number; reviewCount?: number },
+    reviews: listOf<{
+      id?: string;
+      rating?: number;
+      comment?: string;
+      verifiedPurchase?: boolean;
+      createdAt?: string;
+      user?: { firstName?: string; lastName?: string; profileImage?: string };
+    }>(data, 'reviews'),
   };
 }
 
@@ -175,8 +201,8 @@ export async function markNotificationsRead() {
   await api.patch('/notification/read-all');
 }
 
-export async function fetchOverview() {
-  const { data } = await api.get('/dashboard/overview');
+export async function fetchOverview(period: 'week' | 'month' | 'year' = 'month') {
+  const { data } = await api.get('/dashboard/overview', { params: { period } });
   return data as Record<string, unknown>;
 }
 
@@ -228,4 +254,102 @@ export async function fetchAdminPanels() {
 export async function fetchPendingCharities() {
   const { data } = await api.get('/admin/charities/pending-approval');
   return listOf<Record<string, unknown>>(data, 'charities');
+}
+
+export async function deleteNotification(notificationId: string) {
+  await api.delete(`/notification/${notificationId}`);
+}
+
+export async function fetchReviewEligibility(productId: string) {
+  const { data } = await api.get(`/products/${productId}/reviews/eligibility`);
+  return data as { canReview?: boolean; reason?: string; reviewStatus?: string };
+}
+
+export async function claimGuestOrders() {
+  const { data } = await api.post('/auth/claim-guest-orders');
+  return data as { message?: string };
+}
+
+export async function fetchOrder(orderId: string) {
+  const { data } = await api.get(`/order/${orderId}`);
+  return (data?.order || data) as Record<string, any>;
+}
+
+export async function trackOrder(orderId: string) {
+  const { data } = await api.get(`/order/orders/${orderId}/track`);
+  return data as Record<string, any>;
+}
+
+/* Two-step sign-in and sessions */
+export type MfaStatus = {
+  enabled?: boolean;
+  method?: 'totp' | 'email' | null;
+  enabledAt?: string | null;
+  recoveryCodesLeft?: number;
+  email?: string;
+  required?: boolean;
+};
+type MfaSession = MfaStatus & { message?: string; recoveryCodes?: string[]; session?: { token?: string; refreshToken?: string } };
+
+export async function fetchMfa() {
+  const { data } = await api.get('/auth/mfa');
+  return data as MfaStatus;
+}
+
+export async function startTotp() {
+  const { data } = await api.post('/auth/mfa/totp/setup');
+  return data as { secret?: string; otpauthUrl?: string; qrCode?: string };
+}
+
+export async function enableTotp(code: string) {
+  const { data } = await api.post('/auth/mfa/totp/enable', { code });
+  return data as MfaSession;
+}
+
+export async function sendMfaEmail(purpose: 'enable' | 'manage') {
+  const { data } = await api.post('/auth/mfa/email/send', { purpose });
+  return data as { message?: string };
+}
+
+export async function enableEmailMfa(code: string) {
+  const { data } = await api.post('/auth/mfa/email/enable', { code });
+  return data as MfaSession;
+}
+
+export async function disableMfa(code: string) {
+  const { data } = await api.post('/auth/mfa/disable', { code });
+  return data as MfaStatus & { message?: string };
+}
+
+export async function newRecoveryCodes(code: string) {
+  const { data } = await api.post('/auth/mfa/recovery-codes', { code });
+  return data as MfaStatus & { recoveryCodes?: string[] };
+}
+
+export async function revokeOtherSessions() {
+  const { data } = await api.post('/auth/sessions/revoke');
+  return data as { message?: string; token?: string; refreshToken?: string };
+}
+
+/* Social posting */
+export async function fetchSocialActivity() {
+  const [logs, scheduled] = await Promise.all([api.get('/social/logs'), api.get('/social/scheduled')]);
+  return {
+    logs: listOf<Record<string, any>>(logs.data, 'logs'),
+    scheduled: listOf<Record<string, any>>(scheduled.data, 'posts'),
+  };
+}
+
+export async function postToSocial(productId: string, platforms: string[]) {
+  const { data } = await api.post('/social/trigger', { productId, platforms });
+  return data as { message?: string };
+}
+
+export async function scheduleSocial(productId: string, platforms: string[], scheduledFor: string, caption = '') {
+  const { data } = await api.post('/social/schedule', { productId, platforms, scheduledFor, caption });
+  return data as { message?: string };
+}
+
+export async function cancelSocial(id: string) {
+  await api.delete(`/social/scheduled/${id}`);
 }

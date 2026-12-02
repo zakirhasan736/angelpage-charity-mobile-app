@@ -104,3 +104,8 @@ export async function deleteAccount() {
   const { data } = await api.delete('/auth/delete-account');
   return data as { message?: string };
 }
+
+export async function resendMfa(mfaToken: string) {
+  const { data } = await api.post('/auth/mfa/resend', { mfaToken });
+  return data as { message?: string };
+}
