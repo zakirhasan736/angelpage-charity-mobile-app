@@ -27,7 +27,7 @@ import { contactUs, subscribe } from '../services/commerce';
 import { errorMessage } from '../services/api';
 import { useAppSelector } from '../store';
 import { BUYER_STEPS, FAQS, MISSION, SELLER_STEPS } from '../content/site';
-import { BLOG_PHOTOS, SITE } from '../lib/images';
+import { SITE } from '../lib/images';
 import { colors, fonts, radius, space, type } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 

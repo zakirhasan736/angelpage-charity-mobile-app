@@ -1,5 +1,21 @@
 # Mobile experience review
 
+## Redesign v2 (2026-12-02)
+
+A full visual and interaction redesign on the same React Native codebase and the same backend routes. No backend, website or admin route changes.
+
+**Design system.** New tokens in `src/theme.ts` (brand `#611192`, canvas `#F8F6F9`), Poppins for UI text and Lustria for display headings (bundled and linked with `react-native-asset`). One shared kit in `src/components/ui.tsx`: header, buttons, fields, chips, segmented controls, bottom sheets, list groups, stat cards, skeletons, a global toast, sticky bottom bars and a floating tab bar with a raised Sell button.
+
+**Screens redesigned.** Home (guest hero carousel / member impact card), Shop with sort and filter sheets, Categories, Product (full-bleed gallery, photo viewer, impact split, seller card, reviews with eligibility, related items, sticky buy bar), Basket, Checkout (saved addresses, step indicator, order-confirmed screen), Search (recent, suggestions, photo search sheet), Saved, Notifications (grouped, delete, mark all read), Charity directory/profile/storefront, Appeals & events, Event detail with poll results, 3-step Donate and Donation confirmed (receipt), Journal and article view, How it works, About, FAQ, Contact, Legal, Menu, Sign in / Register / Verify email / Two-step sign-in / Reset password, Account hub (role-aware sections), Account sections, Order detail (progress, label, shipping, delivery confirmation, dispute), Messages and Chat (bubbles, typing indicator, attachments), 3-step Sell wizard, Admin console, Stories and Story composer.
+
+**Newly wired backend features.** Analytics by week/month/year (`/dashboard/overview?period=`), earnings panel, two-step sign-in setup and management (`/auth/mfa*`), sign out other devices, profile photo upload, social posting (`/social/*`), my stories, review eligibility, related products, donation receipt, guest-order claim after sign-in, notification delete, MFA resend and recovery codes.
+
+**Fixed.** Sold and Bought always looked empty because the app read `orders`/`sold`; the API returns `soldItems` and `purchaseItems`.
+
+**Known limits.** Delivery is still "arranged by seller" (`shipmentCost: 0`), because a carrier quote needs the seller's postcode. Native iOS/Android builds were not run in this environment; TypeScript, lint, Jest and both JS bundles pass.
+
+---
+
 Reviewed against these repository revisions on 2026-11-28:
 
 - Mobile: `28d8ee8c50244a6697236ca7155b4b079bad112b`

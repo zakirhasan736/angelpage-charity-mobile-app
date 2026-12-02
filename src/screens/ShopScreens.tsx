@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Dimensions, FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,7 @@ import {
   StatusPill,
   Txt,
 } from '../components/ui';
-import { colors, fonts, radius, shadow, space, type } from '../theme';
+import { colors, fonts, radius, space, type } from '../theme';
 import { fetchCategories, fetchCategoryProducts, fetchProduct, fetchProducts, fetchRelated, searchSuggest } from '../services/catalog';
 import { addServerCart, fetchReviewEligibility, fetchReviews, saveLocalCart, startConversation, submitReview } from '../services/commerce';
 import { errorMessage } from '../services/api';

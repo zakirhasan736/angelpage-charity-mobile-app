@@ -332,7 +332,6 @@ export function AccountSectionScreen({ route, navigation }: NativeStackScreenPro
 /* Order detail                                                        */
 /* ------------------------------------------------------------------ */
 
-const STEPS = ['OrderConfirmed', 'ItemShipped', 'InTransit', 'Delivered'];
 const STEP_LABELS = ['Paid', 'Shipped', 'In transit', 'Delivered'];
 function stepIndex(status: string) {
   if (['SalesProceeds', 'Delivered'].includes(status)) return 3;

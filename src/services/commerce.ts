@@ -10,6 +10,19 @@ export async function loadLocalCart(): Promise<CartLine[]> {
   return raw ? (JSON.parse(raw) as CartLine[]) : [];
 }
 
+const RECENT_KEY = 'angelpage.recentSearches';
+
+export async function loadRecentSearches(): Promise<string[]> {
+  const value = await AsyncStorage.getItem(RECENT_KEY);
+  const list = value ? JSON.parse(value) : [];
+  return Array.isArray(list) ? list.map(String) : [];
+}
+
+export async function saveRecentSearches(list: string[]) {
+  if (list.length) await AsyncStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  else await AsyncStorage.removeItem(RECENT_KEY);
+}
+
 export async function saveLocalCart(lines: CartLine[]) {
   await AsyncStorage.setItem(CART_KEY, JSON.stringify(lines));
 }

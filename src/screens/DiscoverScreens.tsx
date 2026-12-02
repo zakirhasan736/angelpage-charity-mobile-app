@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -24,7 +23,7 @@ import { CaptureActions } from '../components/CameraStudio';
 import { ResourceState } from '../components/ResourceState';
 import { useDebouncedValue, useResource } from '../hooks/useResource';
 import { searchByImage, searchSuggest, smartSearch } from '../services/catalog';
-import { deleteNotification, fetchFavorites, fetchNotifications, markNotificationsRead } from '../services/commerce';
+import { deleteNotification, fetchFavorites, fetchNotifications, loadRecentSearches, markNotificationsRead, saveRecentSearches } from '../services/commerce';
 import { errorMessage, listOf } from '../services/api';
 import { setUnread, useAppDispatch, useAppSelector } from '../store';
 import { colors, fonts, radius, space, type } from '../theme';
@@ -36,7 +35,6 @@ export { DonateScreen, DonationSuccessScreen, EventDetailScreen, EventsScreen } 
 export { AboutScreen, BlogPostScreen, BlogScreen, ContactScreen, FaqScreen, HowItWorksScreen, LegalScreen, MenuScreen } from './ContentScreens';
 
 type Row = Record<string, any>;
-const RECENT_KEY = 'angelpage.recentSearches';
 const POPULAR = ['Winter coat', 'Books', 'Vintage', 'Kids', 'Lamp', 'Trainers', 'Handbag'];
 
 /* ------------------------------------------------------------------ */
@@ -56,8 +54,8 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
   const [photoSheet, setPhotoSheet] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(RECENT_KEY)
-      .then(value => setRecent(value ? JSON.parse(value) : []))
+    loadRecentSearches()
+      .then(setRecent)
       .catch(() => undefined);
   }, []);
 
@@ -78,7 +76,7 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
   const remember = (term: string) => {
     const next = [term, ...recent.filter(item => item.toLowerCase() !== term.toLowerCase())].slice(0, 8);
     setRecent(next);
-    AsyncStorage.setItem(RECENT_KEY, JSON.stringify(next)).catch(() => undefined);
+    saveRecentSearches(next).catch(() => undefined);
   };
 
   const runText = async (value = query) => {
@@ -161,7 +159,7 @@ export function SearchScreen({ navigation }: NativeStackScreenProps<RootStackPar
                   size="sm"
                   onPress={() => {
                     setRecent([]);
-                    AsyncStorage.removeItem(RECENT_KEY).catch(() => undefined);
+                    saveRecentSearches([]).catch(() => undefined);
                   }}
                 />
               </View>
