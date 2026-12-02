@@ -49,7 +49,53 @@ const cartSlice = createSlice({
   },
 });
 
+type FavoritesState = { products: string[]; charities: string[]; loaded: boolean };
+
+const favoritesSlice = createSlice({
+  name: 'favorites',
+  initialState: { products: [], charities: [], loaded: false } as FavoritesState,
+  reducers: {
+    setFavorites(state, action: PayloadAction<{ products: string[]; charities: string[] }>) {
+      state.products = action.payload.products;
+      state.charities = action.payload.charities;
+      state.loaded = true;
+    },
+    flipFavorite(state, action: PayloadAction<{ id: string; type: 'Product' | 'Charity' }>) {
+      const key = action.payload.type === 'Product' ? 'products' : 'charities';
+      const list = state[key];
+      state[key] = list.includes(action.payload.id) ? list.filter(item => item !== action.payload.id) : [...list, action.payload.id];
+    },
+    clearFavorites(state) {
+      state.products = [];
+      state.charities = [];
+      state.loaded = false;
+    },
+  },
+});
+
+export type Toast = { id: number; text: string; tone: 'ok' | 'error' | 'info'; action?: string; route?: string };
+
+const uiSlice = createSlice({
+  name: 'ui',
+  initialState: { toast: null as Toast | null, unread: 0 },
+  reducers: {
+    showToast(state, action: PayloadAction<Omit<Toast, 'id'>>) {
+      state.toast = { ...action.payload, id: Date.now() };
+    },
+    hideToast(state) {
+      state.toast = null;
+    },
+    setUnread(state, action: PayloadAction<number>) {
+      state.unread = Math.max(0, action.payload);
+    },
+  },
+});
+
 export const { setUser, setReady } = sessionSlice.actions;
 export const { setLines, upsertLine, changeQty, removeLine } = cartSlice.actions;
+export const { setFavorites, flipFavorite, clearFavorites } = favoritesSlice.actions;
+export const { showToast, hideToast, setUnread } = uiSlice.actions;
 export const sessionReducer = sessionSlice.reducer;
 export const cartReducer = cartSlice.reducer;
+export const favoritesReducer = favoritesSlice.reducer;
+export const uiReducer = uiSlice.reducer;

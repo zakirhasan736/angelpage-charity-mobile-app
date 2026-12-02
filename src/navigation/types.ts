@@ -8,7 +8,7 @@ export type RootStackParamList = {
         query?: string;
       }
     | undefined;
-  Sell: undefined;
+  Sell: { charityId?: string; charityName?: string; editId?: string } | undefined;
   Favorites: undefined;
   Account: { tab?: string } | undefined;
   Login: { intent?: 'sell' | 'story' } | undefined;
@@ -31,7 +31,7 @@ export type RootStackParamList = {
   CharityStore: { storefrontId: string; name?: string };
   Events: undefined;
   EventDetail: { slug: string };
-  Donate: { slug: string };
+  Donate: { slug: string; amount?: number };
   Blog: undefined;
   BlogPost: { slug: string };
   Reels: { item?: string; tag?: string; charityId?: string } | undefined;
@@ -50,4 +50,8 @@ export type RootStackParamList = {
   Contact: undefined;
   Legal: { kind: 'terms' | 'privacy' | 'cookies' };
   Admin: undefined;
+  Categories: undefined;
+  AccountSection: { section: string; title?: string };
+  OrderDetail: { orderId: string; kind: 'sold' | 'bought'; order?: Record<string, unknown> };
+  DonationSuccess: { slug?: string; donationId?: string; amount?: number; title?: string };
 };

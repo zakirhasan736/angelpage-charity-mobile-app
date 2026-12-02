@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Button, Empty, Loading, Notice } from './ui';
+import { Button, Empty, ListSkeleton, Loading, Notice } from './ui';
 
 export function ResourceState({
   loading,
@@ -9,6 +9,10 @@ export function ResourceState({
   reload,
   title = 'Nothing here yet',
   body = 'Check back soon for updates.',
+  icon,
+  action,
+  onAction,
+  skeleton,
 }: {
   loading: boolean;
   error: string;
@@ -16,15 +20,19 @@ export function ResourceState({
   reload: () => void;
   title?: string;
   body?: string;
+  icon?: string;
+  action?: string;
+  onAction?: () => void;
+  skeleton?: 'list' | 'spinner';
 }) {
-  if (loading) return <Loading />;
+  if (loading) return skeleton === 'list' ? <ListSkeleton /> : <Loading />;
   if (error)
     return (
-      <View style={{ gap: 12, marginBottom: 16 }}>
+      <View style={{ gap: 4, marginVertical: 12, paddingHorizontal: 20 }}>
         <Notice text={error} />
-        <Button label="Try again" tone="ghost" onPress={reload} />
+        <Button label="Try again" tone="ghost" icon="refresh" onPress={reload} />
       </View>
     );
-  if (empty) return <Empty title={title} body={body} />;
+  if (empty) return <Empty title={title} body={body} icon={icon} action={action} onAction={onAction} />;
   return null;
 }

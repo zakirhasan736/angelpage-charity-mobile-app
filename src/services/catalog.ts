@@ -65,7 +65,23 @@ export async function fetchCharity(charityId: string) {
 
 export async function fetchStorefront(storefrontId: string) {
   const { data } = await api.get(`/storefront/${storefrontId}`);
-  return data;
+  return (data?.charity || data) as Charity & { addresses?: Record<string, string>[]; charityID?: string };
+}
+
+export async function fetchRelated(category = '') {
+  try {
+    const { data } = await api.get('/products/related', { params: { category } });
+    return listOf<Product>(data, 'products');
+  } catch (error) {
+    // The API answers 404 when a category has no other live items.
+    if (axios.isAxiosError(error) && error.response?.status === 404) return [];
+    throw error;
+  }
+}
+
+export async function fetchDonationReceipt(donationId: string) {
+  const { data } = await api.get(`/events/donations/${donationId}/receipt`);
+  return (data?.receipt || {}) as Record<string, any>;
 }
 
 export async function fetchStoreProducts(storefrontId: string) {
@@ -73,8 +89,8 @@ export async function fetchStoreProducts(storefrontId: string) {
   return listOf<Product>(data, 'products');
 }
 
-export async function fetchEvents() {
-  const { data } = await api.get('/events', { params: { limit: 24 } });
+export async function fetchEvents(params: Record<string, string | number | boolean | undefined> = {}) {
+  const { data } = await api.get('/events', { params: { limit: 24, ...params } });
   return listOf<Record<string, unknown>>(data, 'events');
 }
 
