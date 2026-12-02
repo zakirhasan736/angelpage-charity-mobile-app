@@ -247,7 +247,7 @@ test('confirmation retry does not create another order or present payment twice'
   for (const [label, value] of [
     ['Address', '123 Main St'],
     ['City', 'Hartford'],
-    ['Postcode', '06103'],
+    ['ZIP / Postcode', '06103'],
   ]) {
     await act(async () => {
       tree.root

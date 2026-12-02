@@ -15,7 +15,7 @@ type RecordData = Record<string, any>;
 const profileBase = (role: string) =>
   role === 'CHARITY' ? '/charity' : role === 'ADMIN' ? '/admin' : '/users';
 
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -652,16 +652,19 @@ const styles = StyleSheet.create({
   stack: { gap: 12, marginVertical: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   card: {
-    padding: 16,
+    padding: 18,
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.line,
     backgroundColor: colors.white,
     gap: 12,
-    marginVertical: 12,
+    marginVertical: 8,
+    shadowColor: '#24033A',
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
   },
-  title: { fontSize: 19, fontWeight: '700', color: colors.ink },
-  body: { color: colors.body, fontSize: 15, lineHeight: 23 },
+  title: { fontSize: 20, lineHeight: 27, fontFamily: 'Poppins-SemiBold', color: colors.ink },
+  body: { color: colors.body, fontSize: 15, lineHeight: 23, fontFamily: 'Poppins-Regular' },
 });
 
 export function CommunityTools() {
