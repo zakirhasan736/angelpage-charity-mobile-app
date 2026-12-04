@@ -62,5 +62,21 @@ target 'Angelpage' do
     Dir[File.join(__dir__, 'Pods/Stripe*/**/*.png')].each do |png|
       system('sips', '-s', 'format', 'png', png, out: File::NULL, err: File::NULL)
     end
+
+    # Codegen sometimes writes a relative path that climbs out of the project
+    # and never reaches node_modules. The script root is the ios folder.
+    ios_dir = Pathname.new(__dir__)
+    rn_rel = Pathname.new(File.expand_path('../node_modules/react-native', __dir__)).relative_path_from(ios_dir)
+    app_rel = Pathname.new(File.expand_path('..', __dir__)).relative_path_from(ios_dir)
+    installer.pods_project.targets.each do |target|
+      target.shell_script_build_phases.each do |phase|
+        script = phase.shell_script
+        next unless script&.include?('RCT_SCRIPT_RN_DIR')
+        phase.shell_script = script
+          .sub(/export RCT_SCRIPT_RN_DIR="[^"]+"/, %(export RCT_SCRIPT_RN_DIR="$RCT_SCRIPT_POD_INSTALLATION_ROOT/#{rn_rel}"))
+          .sub(/export RCT_SCRIPT_APP_PATH="[^"]+"/, %(export RCT_SCRIPT_APP_PATH="$RCT_SCRIPT_POD_INSTALLATION_ROOT/#{app_rel}"))
+      end
+    end
+    installer.pods_project.save
   end
 end

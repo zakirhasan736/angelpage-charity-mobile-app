@@ -24,7 +24,7 @@ import { CaptureActions, VoiceNoteButton } from '../components/CameraStudio';
 import { colors, fonts, radius, space, type } from '../theme';
 import { CONDITIONS, FULFILLMENT } from '../content/site';
 import { calculateProfitSplit, money } from '../lib/money';
-import { fetchCategories, fetchCharities } from '../services/catalog';
+import { analyzeListingPhoto, fetchCategories, fetchCharities, generateBrandedImages } from '../services/catalog';
 import { createListing, uploadGallery } from '../services/commerce';
 import { errorMessage } from '../services/api';
 import { useAppSelector } from '../store';
@@ -64,6 +64,8 @@ export function SellScreen({ navigation, route }: NativeStackScreenProps<RootSta
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState('');
+  const [hint, setHint] = useState('');
   const [done, setDone] = useState<'LIVE' | 'DRAFT' | null>(null);
   const [charitySearch, setCharitySearch] = useState('');
   const [charityPage, setCharityPage] = useState(1);
@@ -291,6 +293,76 @@ export function SellScreen({ navigation, route }: NativeStackScreenProps<RootSta
               onPhoto={file => (images.length >= MAX_PHOTOS ? setError(`You can add up to ${MAX_PHOTOS} photos.`) : setImages([...images, file]))}
               onVideo={file => setVideos([file])}
             />
+            <Card tone="soft" style={styles.mt16}>
+              <Txt variant="h3">Branded catalogue photos</Txt>
+              <Txt variant="caption">Add a photo or a short hint. AI makes a front, three-quarter, and detail shot, then adds them to this listing.</Txt>
+              <Field label="Product hint" value={hint} onChangeText={setHint} placeholder="Navy wool coat, size M" />
+              <Button
+                label={aiBusy === 'photos' ? 'Creating photos…' : 'Generate 3 branded photos'}
+                tone="secondary"
+                style={styles.mt12}
+                loading={aiBusy === 'photos'}
+                onPress={async () => {
+                  const cover = images.find(file => !file.uri.startsWith('https://')) || null;
+                  if (!cover && hint.trim().length < 3) {
+                    setError('Add a photo or describe the product first.');
+                    return;
+                  }
+                  setError('');
+                  setAiBusy('photos');
+                  try {
+                    const result = await generateBrandedImages(cover, hint.trim());
+                    const next = (result.images || [])
+                      .filter(image => image.url)
+                      .map(image => ({ uri: String(image.url), type: 'image/jpeg', name: `angelpage-${image.angle || 'photo'}.jpg` }));
+                    if (!next.length) {
+                      setError('The photos were created, but they were not saved. Check Cloudinary on the API.');
+                      return;
+                    }
+                    setImages(current => [...current, ...next].slice(0, MAX_PHOTOS));
+                    setNote('Three branded photos were added and will upload with the listing.');
+                  } catch (reason) {
+                    setError(errorMessage(reason, 'Branded photos could not be created.'));
+                  } finally {
+                    setAiBusy('');
+                  }
+                }}
+              />
+              {images[0] ? (
+                <Button
+                  label={aiBusy === 'copy' ? 'Reading the photo…' : 'Write title, size and description'}
+                  tone="ghost"
+                  style={styles.mt12}
+                  loading={aiBusy === 'copy'}
+                  onPress={async () => {
+                    const cover = images.find(file => !file.uri.startsWith('https://')) || images[0];
+                    setError('');
+                    setAiBusy('copy');
+                    try {
+                      const result = await analyzeListingPhoto(cover);
+                      if (result.title) setTitle(result.title);
+                      if (result.brand) setBrand(result.brand);
+                      if (result.size) setSize(result.size);
+                      if (result.additionalInfo) setDescription(result.additionalInfo);
+                      if (result.condition) setCondition(result.condition);
+                      const match = (left?: string, right?: string) => String(left || '').trim().toLowerCase() === String(right || '').trim().toLowerCase();
+                      const cat = categories.find(item => match(item.id, result.category) || match(item.name, result.category));
+                      if (cat) {
+                        setCategory(cat.id);
+                        const sub = cat.subCategories.find(item => match(item.id, result.subcategory) || match(item.name, result.subcategory));
+                        if (sub) setSubcategory(sub.id);
+                      }
+                      setNote('Review the title, size and description on the next step.');
+                      setStep(1);
+                    } catch (reason) {
+                      setError(errorMessage(reason, 'The photo could not be read.'));
+                    } finally {
+                      setAiBusy('');
+                    }
+                  }}
+                />
+              ) : null}
+            </Card>
             {videos.length ? (
               <View style={styles.videoRow}>
                 <Icon name="video-outline" size={20} color={colors.primary} />

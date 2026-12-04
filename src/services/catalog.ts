@@ -127,3 +127,34 @@ export async function smartSearch(query: string) {
   const { data } = await api.post('/ai/smart-search', { query });
   return data;
 }
+
+export async function analyzeListingPhoto(file: { uri: string; type: string; name: string }) {
+  const body = new FormData();
+  body.append('image', file as unknown as Blob);
+  const { data } = await api.post('/ai/analyze-image', body, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000,
+  });
+  return data as {
+    title?: string;
+    brand?: string;
+    color?: string;
+    material?: string;
+    condition?: string;
+    category?: string;
+    subcategory?: string;
+    size?: string;
+    additionalInfo?: string;
+  };
+}
+
+export async function generateBrandedImages(file: { uri: string; type: string; name: string } | null, hint: string) {
+  const body = new FormData();
+  if (file) body.append('image', file as unknown as Blob);
+  body.append('hint', hint);
+  const { data } = await api.post('/ai/generate-product-images', body, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 180000,
+  });
+  return data as { images?: { angle?: string; label?: string; url?: string; mimeType?: string }[] };
+}

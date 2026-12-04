@@ -108,7 +108,10 @@ export async function fetchMyListings() {
 export async function createListing(fields: Record<string, string>, images: LocalFile[], videos: LocalFile[]) {
   const body = new FormData();
   Object.entries(fields).forEach(([key, value]) => body.append(key, value));
-  images.forEach(file => body.append('images', file as unknown as Blob));
+  const remote = images.filter(file => file.uri.startsWith('https://')).map(file => file.uri);
+  const local = images.filter(file => !file.uri.startsWith('https://'));
+  if (remote.length) body.append('imageUrls', JSON.stringify(remote));
+  local.forEach(file => body.append('images', file as unknown as Blob));
   videos.forEach(file => body.append('videos', file as unknown as Blob));
   const { data } = await api.post('/products/create', body, {
     headers: { 'Content-Type': 'multipart/form-data' },

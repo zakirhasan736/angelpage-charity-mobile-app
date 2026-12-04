@@ -20,7 +20,7 @@ function Media({ story, active, muted, paused }: { story: Story; active: boolean
  if (isVideoStory(story) && active && safeMediaUrl(story.media?.url)) return <>
   <Video key={retry} source={{uri:story.media!.url!}} style={s.media} resizeMode="contain" repeat
    paused={paused} muted={muted} playInBackground={false} playWhenInactive={false}
-   onLoad={()=>setBuffering(false)} onBuffer={event=>setBuffering(event.isBuffering)} onError={()=>setFailed(true)}/>
+   onLoad={()=>setBuffering(false)} onBuffer={(event: {isBuffering: boolean})=>setBuffering(event.isBuffering)} onError={()=>setFailed(true)}/>
   {buffering ? <View pointerEvents="none" style={s.mediaState}><ActivityIndicator color="#FFFFFF"/></View> : null}
  </>;
  const poster=storyPoster(story);
